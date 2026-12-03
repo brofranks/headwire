@@ -54,13 +54,14 @@ for platform in linux/amd64 linux/arm64 darwin/arm64 darwin/amd64 windows/amd64 
     [[ $GOOS != windows ]] || binary=headwire.exe
     go build -trimpath -ldflags="-s -w -X brof.dev/headwire/internal/cli.version=$version" -o "$package/$binary" ./cmd/headwire
     collect_notices ./cmd/headwire "$package"
-    cp LICENSE README.md contrib/headwire.conf.example "$package/"
+    cp LICENSE README.md "$package/"
     # The systemd unit and the native packages are Linux-only.
     if [[ $GOOS == linux ]]; then
         cp contrib/headwire.service "$package/"
     fi
     (cd "$package" && go version -m "$binary") > "$package/modules.txt"
     if [[ $GOOS == windows ]]; then
+        cp contrib/headwire.windows.conf.example "$package/headwire.conf.example"
         cp "$work/wintun/wintun/bin/$GOARCH/wintun.dll" "$package/"
         mkdir "$package/licenses/wintun"
         cp "$work/wintun/wintun/LICENSE.txt" "$package/licenses/wintun/"
@@ -69,6 +70,7 @@ for platform in linux/amd64 linux/arm64 darwin/arm64 darwin/amd64 windows/amd64 
         (cd "$work" && find "$name" | LC_ALL=C sort | TZ=UTC0 zip -q -X "$name.zip" -@)
         continue
     fi
+    cp contrib/headwire.conf.example "$package/"
     tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
         -C "$work" -cf - "$name" | gzip -n > "$work/$name.tar.gz"
     [[ $GOOS == linux ]] || continue

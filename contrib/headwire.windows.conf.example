@@ -1,0 +1,14 @@
+[Interface]
+PrivateKey = <local private key>
+Address = 100.64.0.1/32
+HomeDERP = 1
+
+[Peer]
+PublicKey = <peer public key>
+DiscoKey = <peer discovery key>
+AllowedIPs = 100.64.0.2/32
+HomeDERP = 1
+
+[DERPRegion]
+ID = 1
+Nodes = derp.example.com

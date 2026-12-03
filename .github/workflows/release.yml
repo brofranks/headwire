@@ -213,7 +213,13 @@ jobs:
           & $bin --help
           if ($LASTEXITCODE -ne 0) { throw 'help failed' }
           $conf = "$env:RUNNER_TEMP\main.conf"
-          "[Interface]`nPrivateKey = $(& $bin genkey)`nAddress = 100.64.0.1/32`n" | Set-Content $conf
+          $example = Get-Content "$env:RUNNER_TEMP\$name\headwire.conf.example" -Raw
+          $peer = & $bin genkey
+          $example.Replace('<local private key>', (& $bin genkey)).
+            Replace('<peer public key>', ($peer | & $bin pubkey)).
+            Replace('<peer discovery key>', ($peer | & $bin discokey)) | Set-Content $conf
+          & $bin check $conf
+          if ($LASTEXITCODE -ne 0) { throw 'packaged example failed validation' }
           $log = "$env:RUNNER_TEMP\node.log"
           $node = Start-Process -FilePath $bin -ArgumentList 'run', $conf -PassThru -NoNewWindow -RedirectStandardError $log
           try {

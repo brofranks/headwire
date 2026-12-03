@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -202,4 +203,40 @@ func TestFailedStartHoldsAdmissionUntilProviderCleanup(t *testing.T) {
 		t.Fatal(err)
 	}
 	Stop(next)
+}
+
+type countingTun struct {
+	tun.Device
+	closes int
+}
+
+func (d *countingTun) Close() error {
+	d.closes++
+	return d.Device.Close()
+}
+
+func TestStartOnOccupiedPort(t *testing.T) {
+	held, err := net.ListenUDP("udp4", &net.UDPAddr{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer held.Close()
+	port := held.LocalAddr().(*net.UDPAddr).AddrPort().Port()
+	h, _, err := Prepare(&config.Config{Interface: config.Interface{
+		PrivateKey: key.NewNode(),
+		ListenPort: port,
+		Addresses:  []netip.Prefix{netip.MustParsePrefix("100.64.0.1/32")},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { Stop(h) })
+	dev := &countingTun{Device: tuntest.NewChannelTUN().TUN()}
+	err = Start(h, dev, t.Logf)
+	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("UDP port %d: address already in use", port)) {
+		t.Fatalf("start on occupied port: %v", err)
+	}
+	if dev.closes != 1 {
+		t.Fatalf("device closed %d times, want 1", dev.closes)
+	}
 }

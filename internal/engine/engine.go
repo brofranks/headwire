@@ -67,7 +67,8 @@ type Options struct {
 	// are handed one by the host: an Apple NetworkExtension provider gets a
 	// utun descriptor it cannot ask the engine to create. The engine then
 	// installs no OS router, because the host owns the interface address
-	// and routes. Close takes the device down.
+	// and routes. With Netstack disabled, Start takes ownership of Tun and
+	// closes it on failure. After a successful Start, Close releases it.
 	Tun tun.Device
 }
 
@@ -119,6 +120,9 @@ func Start(cfg *config.Config, logf logger.Logf, opts Options) (_ *Engine, err e
 	e.bus = eventbus.New()
 	tracker := health.NewTracker(e.bus)
 	if e.netMon, err = netmon.New(e.bus, logf); err != nil {
+		if !opts.Netstack && opts.Tun != nil {
+			opts.Tun.Close()
+		}
 		return nil, err
 	}
 	e.dialer = &tsdial.Dialer{Logf: logf}
@@ -153,6 +157,7 @@ func Start(cfg *config.Config, logf logger.Logf, opts Options) (_ *Engine, err e
 	case opts.Tun != nil:
 		conf.Tun = opts.Tun
 		if e.tunName, err = opts.Tun.Name(); err != nil {
+			opts.Tun.Close()
 			return nil, err
 		}
 	default:
@@ -301,16 +306,17 @@ func (e *Engine) kernelTUN(
 		return err
 	}
 	conf.Tun = dev
-	if conf.Router, err = router.New(e.logf, dev, e.netMon, tracker, e.bus); err != nil {
-		return err
-	}
 	// The process that owns the interface sets the host's DNS. Without a
 	// DNS line no configurator exists, so the host's resolver setup is
 	// neither probed nor touched.
 	if len(cfg.Interface.DNS)+len(cfg.Interface.DNSSearch) > 0 {
 		e.hostDNS, err = newOSConfigurator(e.logf, tracker, e.bus, nil, nil, e.tunName)
+		if err != nil {
+			return err
+		}
 		e.unwatch = func() {}
 	}
+	conf.Router, err = router.New(e.logf, dev, e.netMon, tracker, e.bus)
 	return err
 }
 

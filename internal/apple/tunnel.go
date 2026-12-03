@@ -98,13 +98,9 @@ func Start(h int32, dev tun.Device, logf logger.Logf) error {
 		dev.Close()
 		return fmt.Errorf("handle %d is not prepared", h)
 	}
-	e, err := engine.Start(cfg, logf, engine.Options{Tun: dev})
-	if err != nil {
-		dev.Close()
-		return err
-	}
-	eng = e
-	return nil
+	var err error
+	eng, err = engine.Start(cfg, logf, engine.Options{Tun: dev})
+	return err
 }
 
 // Status is engine.Status for a running handle: status fields and command

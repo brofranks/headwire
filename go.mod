@@ -8,13 +8,13 @@ require (
 	github.com/gaissmai/bart v0.30.0
 	github.com/goreleaser/nfpm/v2 v2.49.0
 	github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc
-	github.com/tailscale/wireguard-go v0.0.0-20261121000637-a8c4fbf26d6c
+	github.com/tailscale/wireguard-go v0.0.0-20261204003109-5d2f71d36889
 	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb
 	golang.org/x/sys v0.50.0
 	golang.zx2c4.com/wireguard/windows v1.0.1
 	gvisor.dev/gvisor v0.0.0-20261117040555-0303b2605d5e
-	tailscale.com v1.106.3
+	tailscale.com v1.106.4
 )
 
 require (
@@ -120,7 +120,7 @@ require (
 	mvdan.cc/sh/v3 v3.14.1 // indirect
 )
 
-replace tailscale.com => github.com/brofranks/tailscale v1.106.3-headwire.1
+replace tailscale.com => github.com/brofranks/tailscale v1.106.4-headwire.1
 
 tool (
 	github.com/google/go-licenses/v2

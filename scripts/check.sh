@@ -78,5 +78,11 @@ done
 go test -race -count=1 -coverpkg=./... -covermode=atomic -coverprofile="$coverage/coverage.out" ./...
 go tool cover -func="$coverage/coverage.out" | tee "$coverage/functions.txt"
 go tool cover -html="$coverage/coverage.out" -o "$coverage/index.html"
-"$work/govulncheck" -test ./...
+# GO-2026-7043 is a panic in github.com/blakesmith/ar's Reader. The packaging
+# tool reaches the module only through nfpm, which writes archives and never
+# reads one, and no release of the module fixes it.
+called=$("$work/govulncheck" -format json -test ./... |
+    jq -r 'select(.finding.trace[0].function and .finding.osv != "GO-2026-7043") | .finding.osv' |
+    sort -u)
+[[ -z $called ]] || die "The code calls vulnerable functions: $called"
 go list tool | xargs "$work/govulncheck"

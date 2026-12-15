@@ -14,7 +14,7 @@ require (
 	golang.org/x/sys v0.51.0
 	golang.zx2c4.com/wireguard/windows v1.0.1
 	gvisor.dev/gvisor v0.0.0-20261117040555-0303b2605d5e
-	tailscale.com v1.106.5
+	tailscale.com v1.106.6
 )
 
 require (
@@ -120,7 +120,7 @@ require (
 	mvdan.cc/sh/v3 v3.15.0 // indirect
 )
 
-replace tailscale.com => github.com/brofranks/tailscale v1.106.5-headwire.1
+replace tailscale.com => github.com/brofranks/tailscale v1.106.6-headwire.1
 
 tool (
 	github.com/google/go-licenses/v2

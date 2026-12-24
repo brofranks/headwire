@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/dblohm7/wingoes v0.0.0-20260526185140-fb298caac7ca
-	github.com/gaissmai/bart v0.30.0
+	github.com/gaissmai/bart v0.31.2
 	github.com/goreleaser/nfpm/v2 v2.49.2
 	github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc
 	github.com/tailscale/wireguard-go v0.0.0-20261204003109-5d2f71d36889
